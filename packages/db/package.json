@@ -1,0 +1,28 @@
+{
+  "name": "@agex/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "migrate": "node --env-file-if-exists=.env --import tsx src/cli.ts migrate",
+    "status": "node --env-file-if-exists=.env --import tsx src/cli.ts status",
+    "bootstrap-local": "node --env-file-if-exists=.env --import tsx src/cli.ts bootstrap-local"
+  },
+  "dependencies": {
+    "pg-boss": "^10.1.5",
+    "postgres": "^3.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "embedded-postgres": "17.11.0-beta.19",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  }
+}

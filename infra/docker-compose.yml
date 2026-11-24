@@ -1,0 +1,78 @@
+# Calling Agex stack on the shared ARMEDIAS VPS. Used by infra/scripts/deploy.sh — do not run by hand
+# without the variables it sets (APP_ENV, IMAGE_TAG, ENV_DIR, WEB_PORT, API_PORT, GHCR_OWNER).
+#
+# - Ports bind to 127.0.0.1 only: Docker-published ports bypass UFW, and the host's nginx is
+#   the only thing that should reach these containers.
+# - CPU/memory caps keep Calling Agex from starving the armedias.com site on this 1-vCPU box.
+name: callingagex-${APP_ENV:?}
+
+x-common: &common
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging:
+    driver: json-file
+    options:
+      max-size: '10m'
+      max-file: '5'
+
+services:
+  web:
+    <<: *common
+    image: ghcr.io/${GHCR_OWNER:?}/callingagex-web-${APP_ENV:?}:${IMAGE_TAG:?}
+    env_file:
+      - ${ENV_DIR:?}/web.env
+    environment:
+      # Server-side rendering of the pricing page reads plans straight from the API container.
+      API_INTERNAL_URL: http://api:4000
+    ports:
+      - '127.0.0.1:${WEB_PORT:?}:3000'
+    tmpfs:
+      - /tmp
+      - /app/apps/web/.next/cache
+    mem_limit: 512m
+    cpus: 0.75
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/healthz']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  api:
+    <<: *common
+    image: ghcr.io/${GHCR_OWNER:?}/callingagex-api:${IMAGE_TAG:?}
+    env_file:
+      - ${ENV_DIR:?}/api.env
+    environment:
+      APP_ENV: ${APP_ENV:?}
+      PORT: '4000'
+      HOST: 0.0.0.0
+    ports:
+      - '127.0.0.1:${API_PORT:?}:4000'
+    mem_limit: 384m
+    cpus: 0.75
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4000/api/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  worker:
+    <<: *common
+    image: ghcr.io/${GHCR_OWNER:?}/callingagex-worker:${IMAGE_TAG:?}
+    env_file:
+      - ${ENV_DIR:?}/worker.env
+    environment:
+      APP_ENV: ${APP_ENV:?}
+      WORKER_ID: callingagex-${APP_ENV:?}-worker
+    mem_limit: 384m
+    cpus: 0.5
+    stop_grace_period: 30s

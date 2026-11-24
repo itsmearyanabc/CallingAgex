@@ -1,0 +1,30 @@
+{
+  "name": "@agex/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./permissions": "./src/permissions.ts",
+    "./money": "./src/money.ts",
+    "./agents": "./src/agents.ts",
+    "./phone": "./src/phone.ts",
+    "./csv": "./src/csv.ts",
+    "./calling": "./src/calling.ts",
+    "./legal": "./src/legal.ts",
+    "./openapi": "./src/openapi.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "pino": "^9.5.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  }
+}

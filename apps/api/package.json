@@ -1,0 +1,40 @@
+{
+  "name": "@agex/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch --import tsx src/server.ts",
+    "build": "tsup",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "seed:super-admin": "node --env-file-if-exists=.env --import tsx src/scripts/seed-super-admin.ts"
+  },
+  "dependencies": {
+    "@agex/db": "workspace:*",
+    "@agex/providers": "workspace:^",
+    "@agex/shared": "workspace:*",
+    "@fastify/helmet": "^12.0.1",
+    "@fastify/rate-limit": "^10.1.1",
+    "@supabase/supabase-js": "^2",
+    "fastify": "^5.1.0",
+    "jose": "^5",
+    "pdf-lib": "^1.17.1",
+    "pg-boss": "^10.1.5",
+    "pino": "^9.5.0",
+    "postgres": "^3.4.5",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "embedded-postgres": "17.11.0-beta.19",
+    "tsup": "^8.3.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  }
+}

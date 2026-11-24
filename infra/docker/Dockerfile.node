@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1.7
+# Builds the api or worker image:  docker build -f infra/docker/Dockerfile.node --build-arg APP=api .
+ARG NODE_IMAGE=node:22-alpine
+
+FROM ${NODE_IMAGE} AS base
+ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH
+RUN corepack enable
+WORKDIR /repo
+
+FROM base AS builder
+ARG APP
+COPY . .
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+RUN pnpm turbo run build --filter=@agex/${APP}
+# Self-contained folder: dist/ + production node_modules only.
+RUN pnpm --filter=@agex/${APP} deploy --prod /out
+
+FROM ${NODE_IMAGE} AS runtime
+ARG APP_VERSION=dev
+ENV NODE_ENV=production APP_VERSION=${APP_VERSION}
+WORKDIR /app
+COPY --from=builder --chown=node:node /out ./
+USER node
+CMD ["node", "--enable-source-maps", "dist/index.js"]

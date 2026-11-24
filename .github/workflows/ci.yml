@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  database:
+    name: Migrations against local Supabase
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: pnpm install --frozen-lockfile
+      - name: Start local Postgres (Supabase image)
+        run: supabase db start
+      - name: Bootstrap isolated role and schemas
+        run: pnpm db:bootstrap:local
+        env:
+          LOCAL_ADMIN_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+      - name: Apply migrations (twice, must be idempotent)
+        env:
+          MIGRATION_DATABASE_URL: postgresql://callingagex_app:callingagex_local_only@127.0.0.1:54322/postgres
+        run: |
+          pnpm db:migrate
+          pnpm db:migrate
+      - name: Verify isolation
+        env:
+          PGURL: postgresql://callingagex_app:callingagex_local_only@127.0.0.1:54322/postgres
+        run: |
+          psql "$PGURL" -v ON_ERROR_STOP=1 -c "select 1 from callingagex.worker_heartbeats limit 1"
+          # The app role must NOT be able to create objects in public (where ARMEDIAS data lives).
+          if psql "$PGURL" -v ON_ERROR_STOP=1 -c "create table public.callingagex_should_fail(id int)" 2>/dev/null; then
+            echo "callingagex_app can write to the public schema — isolation broken"; exit 1
+          fi
+          # anon/authenticated (public Supabase API roles) must have no access to callingagex.
+          psql postgresql://postgres:postgres@127.0.0.1:54322/postgres -v ON_ERROR_STOP=1 -tAc \
+            "select has_schema_privilege('anon','callingagex','USAGE') or has_schema_privilege('authenticated','callingagex','USAGE')" \
+            | grep -qx f

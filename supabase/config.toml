@@ -1,0 +1,39 @@
+# Local development only (`supabase start` / `supabase db start`).
+# Production and staging use the existing ARMEDIAS Supabase project; Calling Agex lives in the
+# isolated `callingagex` and `callingagex_jobs` schemas there. Calling Agex migrations are in
+# packages/db/migrations and run with `pnpm db:migrate`, NOT `supabase db push`, so the ARMEDIAS
+# project's Supabase migration history is never touched.
+
+project_id = "calling-agex-local"
+
+[api]
+enabled = true
+port = 54321
+# The callingagex schemas are deliberately NOT exposed through the Data API.
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/auth/callback"]
+jwt_expiry = 900
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
