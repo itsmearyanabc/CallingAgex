@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://callingagex.armedias.com';
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://callingagex.armedias.com';
 export const SITE_NAME = 'Calling Agex';
 
 /** Per-page metadata with a canonical URL and matching Open Graph / Twitter tags. */

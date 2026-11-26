@@ -15,7 +15,7 @@ const jetbrains = JetBrains_Mono({
   display: 'swap',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://callingagex.armedias.com';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://callingagex.armedias.com';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

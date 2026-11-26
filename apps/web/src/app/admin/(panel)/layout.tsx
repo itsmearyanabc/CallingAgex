@@ -77,7 +77,7 @@ const NAV: { section: string; items: { href: string; label: string; count?: Coun
   },
 ];
 
-const ENV_LABEL = (process.env.NEXT_PUBLIC_APP_ENV ?? 'local').toUpperCase();
+const ENV_LABEL = (process.env.NEXT_PUBLIC_APP_ENV || 'local').toUpperCase();
 
 export default function AdminPanelLayout({ children }: { children: ReactNode }) {
   const router = useRouter();

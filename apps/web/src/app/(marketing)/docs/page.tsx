@@ -8,7 +8,7 @@ export const metadata = pageMetadata({
   path: '/docs',
 });
 
-const BASE = `${process.env.NEXT_PUBLIC_SITE_URL ?? 'https://callingagex.armedias.com'}/api/v1`;
+const BASE = `${process.env.NEXT_PUBLIC_SITE_URL || 'https://callingagex.armedias.com'}/api/v1`;
 
 export default function DocsPage() {
   return <ApiDocs brand="Calling Agex" base={BASE} platform />;

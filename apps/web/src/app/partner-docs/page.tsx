@@ -33,7 +33,7 @@ async function resolve(searchParams: Promise<{ p?: string }>) {
   const { p } = await searchParams;
   if (!p || !/^[0-9a-f-]{36}$/i.test(p)) return null;
   const byId = await partnerBrand(`partner=${p}`);
-  const site = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://callingagex.armedias.com';
+  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://callingagex.armedias.com';
   return byId ? { brand: byId, base: `${site}/api/v1` } : null;
 }
 
