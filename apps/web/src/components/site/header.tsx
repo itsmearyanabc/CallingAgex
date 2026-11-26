@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import { Logo } from '../logo';
+import { ThemeToggle } from '../theme-toggle';
 
 const LINKS = [
   { href: '/features', label: 'Features' },
@@ -18,8 +20,13 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-container site-header-row">
-        <Link href="/" className="site-logo" onClick={() => setOpen(false)}>
-          Calling Agex
+        <Link
+          href="/"
+          className="site-logo"
+          aria-label="Calling Agex home"
+          onClick={() => setOpen(false)}
+        >
+          <Logo size={28} />
         </Link>
         <button
           type="button"
@@ -50,6 +57,7 @@ export function SiteHeader() {
           <Link href="/signup" className="btn small" onClick={() => setOpen(false)}>
             Get started
           </Link>
+          <ThemeToggle />
         </nav>
       </div>
     </header>

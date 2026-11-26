@@ -34,6 +34,9 @@ jobs:
           - name: worker
             dockerfile: infra/docker/Dockerfile.node
             app: worker
+          - name: voice
+            dockerfile: infra/docker/Dockerfile.node
+            app: voice
           - name: web-staging
             dockerfile: infra/docker/Dockerfile.web
             app: web

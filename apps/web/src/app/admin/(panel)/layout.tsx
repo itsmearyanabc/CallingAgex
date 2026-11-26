@@ -8,6 +8,8 @@ import { CommandPalette } from '@/components/command-palette';
 import { Spinner } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { Logo } from '@/components/logo';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const IDLE_LIMIT_MS = 30 * 60_000;
 
@@ -152,7 +154,7 @@ export default function AdminPanelLayout({ children }: { children: ReactNode }) 
       <div className="shell">
         <aside className={`sidebar ${menuOpen ? 'open' : ''}`} onClick={() => setMenuOpen(false)}>
           <div className="brand row">
-            Calling Agex <span className="admin-badge">ADMIN</span>
+            <Logo size={24} /> <span className="admin-badge">ADMIN</span>
           </div>
           {NAV.map((group) => (
             <div key={group.section}>
@@ -191,6 +193,7 @@ export default function AdminPanelLayout({ children }: { children: ReactNode }) 
               <CommandPalette />
             </div>
             <div className="row small">
+              <ThemeToggle />
               <span className="muted">
                 {staff.email} · {staff.role.replace('_', ' ')}
               </span>

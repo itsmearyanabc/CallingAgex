@@ -57,9 +57,9 @@ export const POSTS: Post[] = [
         <h2>Getting started</h2>
         <p>
           With Calling Agex you describe your agent in a simple form (who it is, what it should say,
-          what to ask) and our team sets it up and tests it with you. Then you buy prepaid minutes,
-          upload contacts and launch a campaign. <Link href="/pricing">Pricing</Link> is ₹5 per
-          minute + GST, and minutes never expire.
+          what to ask), test it by calling your own phone, and publish it. Then you buy prepaid
+          minutes, upload contacts and launch a campaign. <Link href="/pricing">Pricing</Link> is ₹5
+          per minute + GST, and minutes never expire.
         </p>
       </>
     ),

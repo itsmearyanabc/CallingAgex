@@ -31,4 +31,14 @@ export interface Services {
   razorpay?: { client: RazorpayClient; keySecret: string; webhookSecret: string };
   /** Hostname resellers point their custom domain at (CNAME), e.g. customers.callingagex.armedias.com. */
   customDomainTarget?: string;
+  /** Plivo telephony for our own voice engine. Absent = not configured. */
+  telephony?: {
+    plivoAuthToken: string;
+    /** Public origin Plivo calls back, e.g. https://callingagex.armedias.com (signatures cover it). */
+    publicBaseUrl: string;
+    /** WebSocket URL of the voice gateway, e.g. wss://callingagex.armedias.com/voice/stream */
+    voiceStreamUrl: string;
+    /** Shared with the voice gateway to sign stream URLs. */
+    streamSecret: string;
+  };
 }

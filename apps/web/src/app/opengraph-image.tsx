@@ -15,21 +15,51 @@ export default function OpengraphImage() {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '72px',
-        background: '#0b1020',
-        color: '#e5e7eb',
+        background: '#100f0c',
+        color: '#edeae3',
         fontFamily: 'sans-serif',
       }}
     >
-      <div style={{ fontSize: 34, fontWeight: 800, color: '#818cf8' }}>Calling Agex</div>
+      <div
+        style={{ display: 'flex', alignItems: 'center', gap: 16, fontSize: 38, fontWeight: 800 }}
+      >
+        <div
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: 14,
+            background: '#ef5a29',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 5,
+          }}
+        >
+          {[10, 22, 32, 16].map((h, i) => (
+            <div
+              key={i}
+              style={{
+                width: 5,
+                height: h,
+                borderRadius: 3,
+                background: i === 2 ? '#f7c84b' : '#fff',
+              }}
+            />
+          ))}
+        </div>
+        <div style={{ display: 'flex' }}>
+          calling<span style={{ color: '#ef5a29' }}>agex</span>
+        </div>
+      </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
         <div style={{ fontSize: 68, fontWeight: 800, lineHeight: 1.05, maxWidth: 950 }}>
           AI voice agents that call your customers
         </div>
-        <div style={{ fontSize: 32, color: '#9ca3af' }}>
+        <div style={{ fontSize: 32, color: '#a9a496' }}>
           English · Hindi · Hinglish — ₹5 per minute + GST, prepaid
         </div>
       </div>
-      <div style={{ fontSize: 24, color: '#9ca3af' }}>An ARMEDIAS product</div>
+      <div style={{ fontSize: 24, color: '#a9a496' }}>An ARMEDIAS product</div>
     </div>,
     size,
   );

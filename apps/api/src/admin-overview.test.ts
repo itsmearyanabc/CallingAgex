@@ -39,7 +39,7 @@ beforeAll(async () => {
     receipt = c!.receipt_number;
     const [pa] = await tx<{ id: string }[]>`
       insert into callingagex.provider_agents (provider_account_id, external_agent_id)
-      select id, 'ov-ext' from callingagex.provider_accounts where is_default returning id`;
+      select id, 'ov-ext' from callingagex.provider_accounts where provider_code = 'humanawaaz' returning id`;
     const [call] = await tx<{ id: string }[]>`
       insert into callingagex.calls (org_id, provider_account_id, provider_agent_id, provider_call_id, origin,
         to_number, status, duration_seconds, billed_minutes, billing_state, provider_created_at)

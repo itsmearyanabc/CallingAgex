@@ -47,7 +47,7 @@ afterAll(async () => {
 async function insertCall(billingState: string) {
   const [pa] = await db.app<{ id: string }[]>`
     insert into callingagex.provider_agents (provider_account_id, external_agent_id)
-    select id, ${'ext-' + randomUUID().slice(0, 8)} from callingagex.provider_accounts where is_default returning id`;
+    select id, ${'ext-' + randomUUID().slice(0, 8)} from callingagex.provider_accounts where provider_code = 'humanawaaz' returning id`;
   const [c] = await db.app<{ id: string }[]>`
     insert into callingagex.calls (org_id, provider_account_id, provider_agent_id, provider_call_id, origin, to_number,
       status, duration_seconds, billed_minutes, billing_state, provider_created_at, summary)

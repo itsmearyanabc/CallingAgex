@@ -476,7 +476,15 @@ export const v1Routes: FastifyPluginAsync<{ services: Services }> = async (app, 
           days_of_week: body.days_of_week,
           est_minutes_per_call: body.est_minutes_per_call,
         });
-        if (body.launch) await launchCampaign(tx, request, ctx, created.id, body.consent!.version);
+        if (body.launch)
+          await launchCampaign(
+            tx,
+            request,
+            ctx,
+            created.id,
+            body.consent!.version,
+            Boolean(services.telephony),
+          );
         return created.id;
       });
       return { status: 201, body: await withService(sql, (tx) => campaignView(tx, key.orgId, id)) };
@@ -496,7 +504,14 @@ export const v1Routes: FastifyPluginAsync<{ services: Services }> = async (app, 
         .strict()
         .parse(request.body ?? {});
       await withService(sql, (tx) =>
-        launchCampaign(tx, request, key.actor, id, body.consent.version),
+        launchCampaign(
+          tx,
+          request,
+          key.actor,
+          id,
+          body.consent.version,
+          Boolean(services.telephony),
+        ),
       );
       return { status: 200, body: await withService(sql, (tx) => campaignView(tx, key.orgId, id)) };
     }),

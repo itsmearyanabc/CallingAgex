@@ -85,7 +85,7 @@ async function bump(
      where provider_agent_id = ${laneId}`;
 }
 
-async function setBlocked(sql: Sql | Tx, campaignId: string, reason: string | null) {
+export async function setBlocked(sql: Sql | Tx, campaignId: string, reason: string | null) {
   const changed = await sql<{ org_id: string; name: string }[]>`
     update callingagex.campaigns set blocked_reason = ${reason}
     where id = ${campaignId} and blocked_reason is distinct from ${reason}

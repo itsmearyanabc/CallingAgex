@@ -221,7 +221,7 @@ export function registerAdminAgents(app: FastifyInstance, services: Services, st
       }
       const [account] = await tx<
         { id: string }[]
-      >`select id from callingagex.provider_accounts where is_default`;
+      >`select id from callingagex.provider_accounts where provider_code = 'humanawaaz' order by is_default desc limit 1`;
       const [existing] = await tx<
         { id: string; agent_id: string | null; unlinked_at: Date | null; org_id: string | null }[]
       >`

@@ -21,6 +21,14 @@ export const apiEnvSchema = commonEnvSchema.extend({
     .optional(),
   RAZORPAY_KEY_SECRET: z.string().min(10).optional(),
   RAZORPAY_WEBHOOK_SECRET: z.string().min(8).optional(),
+  /** Plivo (voice). The auth token verifies Plivo callbacks; calls are placed by the worker. */
+  PLIVO_AUTH_TOKEN: z.string().min(10).optional(),
+  /** Voice gateway WebSocket URL, and the secret shared with it to sign stream URLs. */
+  VOICE_STREAM_URL: z
+    .string()
+    .regex(/^wss?:\/\//)
+    .optional(),
+  VOICE_STREAM_SECRET: z.string().min(32).optional(),
   /** CNAME target for reseller custom domains (the Cloudflare for SaaS fallback origin). */
   CUSTOM_DOMAIN_TARGET: z.string().min(3).max(200).optional(),
   /** Cloudflare Turnstile secret for public forms (contact). Optional. */

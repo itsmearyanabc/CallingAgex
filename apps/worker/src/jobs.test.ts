@@ -85,7 +85,7 @@ describe('staff jobs', () => {
     await db.app`insert into callingagex.org_settings (org_id, transcript_retention_days) values (${org!.id}, 30)`;
     const [pa] = await db.app<{ id: string }[]>`
       insert into callingagex.provider_agents (provider_account_id, external_agent_id)
-      select id, ${'ret-' + randomUUID().slice(0, 6)} from callingagex.provider_accounts where is_default returning id`;
+      select id, ${'ret-' + randomUUID().slice(0, 6)} from callingagex.provider_accounts where provider_code = 'humanawaaz' returning id`;
     for (const days of [45, 5]) {
       await db.app`
         insert into callingagex.calls (org_id, provider_account_id, provider_agent_id, provider_call_id, origin,

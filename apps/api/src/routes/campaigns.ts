@@ -148,6 +148,8 @@ export async function launchCampaign(
   ctx: ActorContext,
   id: string,
   complianceVersion: string,
+  /** Our own voice engine places the calls (no link to an outside calling agent needed). */
+  selfServe = false,
 ) {
   const c = await lockCampaign(tx, ctx.orgId, id);
   if (c.status !== 'draft') throw new AppError('conflict', 'This campaign was already launched.');
@@ -155,9 +157,11 @@ export async function launchCampaign(
   if (!agent.live_version_id || agent.paused_reason) {
     throw new AppError('conflict', 'The agent must be live (and not paused) to launch a campaign.');
   }
-  const [link] = await tx<{ id: string; state: string | null }[]>`
+  const [link] = selfServe
+    ? []
+    : await tx<{ id: string; state: string | null }[]>`
         select id, state from callingagex.provider_agents where agent_id = ${c.agent_id} and unlinked_at is null`;
-  if (!link || link.state !== 'live') {
+  if (!selfServe && (!link || link.state !== 'live')) {
     throw new AppError('service_unavailable', 'This agent is not available for calls right now.');
   }
   const [org] = await tx<{ promotional_allowed: boolean }[]>`
@@ -217,8 +221,10 @@ export async function launchCampaign(
                  ...(ctx.apiKeyId ? { api_key_id: ctx.apiKeyId } : {}),
                })}
          where id = ${id}`;
-  await tx`insert into callingagex.agent_lanes (provider_agent_id, org_id) values (${link.id}, ${ctx.orgId})
+  if (link) {
+    await tx`insert into callingagex.agent_lanes (provider_agent_id, org_id) values (${link.id}, ${ctx.orgId})
                on conflict (provider_agent_id) do update set next_action_at = least(agent_lanes.next_action_at, now())`;
+  }
   await writeAudit(tx, request, {
     actorType: 'customer',
     actorUserId: ctx.auth.userId,
@@ -409,7 +415,7 @@ export const campaignRoutes: FastifyPluginAsync<{ services: Services }> = async 
         .strict()
         .parse(request.body ?? {});
       return orgWrite(services, request, request.params.orgId, 'campaigns.manage', (tx, ctx) =>
-        launchCampaign(tx, request, ctx, id, body.compliance_version),
+        launchCampaign(tx, request, ctx, id, body.compliance_version, Boolean(services.telephony)),
       );
     },
   );

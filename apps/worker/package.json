@@ -17,6 +17,7 @@
     "@agex/db": "workspace:*",
     "@agex/providers": "workspace:^",
     "@agex/shared": "workspace:*",
+    "@anthropic-ai/sdk": "^1.14.0",
     "pg-boss": "^10.1.5",
     "pino": "^9.5.0",
     "postgres": "^3.4.5",

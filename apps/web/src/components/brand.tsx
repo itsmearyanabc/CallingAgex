@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { Logo } from './logo';
 
 /** A reseller's brand, shown instead of ours to their clients. */
 export interface Brand {
@@ -18,7 +19,7 @@ export const PLATFORM_NAME = 'Calling Agex';
 
 /** Logo + name for the sidebar / sign-in cards. */
 export function BrandMark({ brand }: { brand: Brand | null | undefined }) {
-  if (!brand) return <>{PLATFORM_NAME}</>;
+  if (!brand) return <Logo size={24} />;
   return (
     <span className="row" style={{ gap: '0.5rem' }}>
       {brand.logo_url ? (

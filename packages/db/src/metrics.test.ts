@@ -30,7 +30,7 @@ beforeAll(async () => {
     await tx`insert into callingagex.profiles (id, email) values (${staff}, 'staff@metrics.test')`;
     const [pa] = await tx<{ id: string }[]>`
       insert into callingagex.provider_agents (provider_account_id, external_agent_id)
-      select id, 'metrics-ext' from callingagex.provider_accounts where is_default returning id`;
+      select id, 'metrics-ext' from callingagex.provider_accounts where provider_code = 'humanawaaz' returning id`;
     paId = pa!.id;
     // A confirmed purchase of 1,000 minutes (₹5,000 + ₹900 GST).
     const [p] = await tx<{ id: string }[]>`
@@ -93,9 +93,10 @@ describe('platform KPIs', () => {
       new_paying_orgs: 1,
     });
     expect(k.revenue_consumed_paise).toBe(5 * 500);
-    // Provider cost = customer usage (5 × ₹2.50) + the internal call (1 × ₹2.50).
-    expect(k.provider_cost_paise).toBe(Number(ref!.cost) + 250);
-    expect(k.gross_margin_paise).toBe(2500 - 1500);
+    // Provider cost = customer usage (5 × ₹2.50) + the internal call at the default
+    // (voice engine) account's estimated cost (1 × ₹2.00).
+    expect(k.provider_cost_paise).toBe(Number(ref!.cost) + 200);
+    expect(k.gross_margin_paise).toBe(2500 - 1450);
     expect(k.answer_rate).toBeCloseTo(0.75);
   });
 

@@ -6,6 +6,7 @@ import { TotpChallenge, TotpEnroll } from '@/components/mfa';
 import { Alert, Field, Turnstile, turnstileEnabled } from '@/components/ui';
 import { api, ApiError } from '@/lib/api';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { Logo } from '@/components/logo';
 
 type Step = 'password' | 'enroll' | 'challenge';
 
@@ -54,7 +55,7 @@ export default function AdminLoginPage() {
       <div className="auth-card admin stack">
         <div className="row between">
           <div className="brand" style={{ margin: 0 }}>
-            Calling Agex
+            <Logo size={24} />
           </div>
           <span className="admin-badge">ADMIN</span>
         </div>

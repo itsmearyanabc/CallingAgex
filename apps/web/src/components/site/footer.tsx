@@ -1,11 +1,14 @@
 import Link from 'next/link';
+import { Logo } from '../logo';
 
 export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="site-container site-footer-grid">
         <div>
-          <div className="site-logo">Calling Agex</div>
+          <div className="site-logo">
+            <Logo size={26} />
+          </div>
           <p className="small muted">
             AI voice calling for Indian businesses. An ARMEDIAS product.
           </p>

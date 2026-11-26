@@ -169,7 +169,24 @@ export const agentRoutes: FastifyPluginAsync<{ services: Services }> = async (
                billed_minutes, summary, transcript, sent_at, completed_at, created_at
         from callingagex.test_calls where agent_id = ${id} and not is_staff_test
         order by created_at desc limit 20`;
-        return { agent, ...pointers[0], versions, test_calls: testCalls };
+        // Self-serve: publish and test calls run on our own voice engine (no setup queue).
+        const voiceTests = services.telephony
+          ? await withService(
+              services.sql,
+              (stx) => stx`
+                select id, to_number, status, duration_seconds, created_at, outcome ->> 'result' as result
+                from callingagex.voice_calls where agent_id = ${id} and purpose = 'test'
+                order by created_at desc limit 10`,
+            )
+          : [];
+        return {
+          agent,
+          ...pointers[0],
+          versions,
+          test_calls: testCalls,
+          self_serve: Boolean(services.telephony),
+          voice_tests: voiceTests,
+        };
       },
     );
   });
@@ -251,6 +268,12 @@ export const agentRoutes: FastifyPluginAsync<{ services: Services }> = async (
   app.post<{ Params: { orgId: string; id: string } }>(
     '/orgs/:orgId/agents/:id/submit',
     async (request) => {
+      if (services.telephony) {
+        throw new AppError(
+          'conflict',
+          'Agents go live when you publish them. Use Publish instead.',
+        );
+      }
       const id = parseId(request.params.id, 'Agent');
       return orgWrite(services, request, request.params.orgId, 'agents.manage', async (tx, ctx) => {
         const agent = await lockAgent(tx, ctx.orgId, id);
@@ -405,6 +428,9 @@ export const agentRoutes: FastifyPluginAsync<{ services: Services }> = async (
     '/orgs/:orgId/agents/:id/test-calls',
     { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } },
     async (request, reply) => {
+      if (services.telephony) {
+        throw new AppError('conflict', 'Use "Call me" on the agent page to test it.');
+      }
       const id = parseId(request.params.id, 'Agent');
       const body = z
         .object({

@@ -44,7 +44,7 @@ beforeAll(async () => {
     await tx`select callingagex.refresh_agent_status(${agentId})`;
     const [pa] = await tx<{ id: string }[]>`
       insert into callingagex.provider_agents (provider_account_id, external_agent_id, org_id, agent_id, state, verified_at, linked_at)
-      select id, 'ext-dash', ${orgId}, ${agentId}, 'live', now(), now() from callingagex.provider_accounts where is_default
+      select id, 'ext-dash', ${orgId}, ${agentId}, 'live', now(), now() from callingagex.provider_accounts where provider_code = 'humanawaaz'
       returning id`;
     for (const [status, duration, billed] of [
       ['answered', 90, 2],

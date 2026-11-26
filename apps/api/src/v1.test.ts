@@ -120,7 +120,7 @@ beforeAll(async () => {
     await tx`update callingagex.agents set live_version_id = ${v!.id} where id = ${agentId}`;
     await tx`select callingagex.refresh_agent_status(${agentId})`;
     await tx`insert into callingagex.provider_agents (provider_account_id, external_agent_id, org_id, agent_id, state, verified_at, linked_at)
-             select id, 'ext-secret-123', ${orgId}, ${agentId}, 'live', now(), now() from callingagex.provider_accounts where is_default`;
+             select id, 'ext-secret-123', ${orgId}, ${agentId}, 'live', now(), now() from callingagex.provider_accounts where provider_code = 'humanawaaz'`;
     await tx`select callingagex.credit_minutes(${orgId}, 'grant', 500, 500, null, 'api-test-grant',
              'grant_credit', 'staff', ${staff.id}, 'test')`;
   });

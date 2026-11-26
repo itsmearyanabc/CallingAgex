@@ -17,8 +17,8 @@ usage() {
 
 ports_for() {
   case "$1" in
-    production) WEB_PORT=3100; API_PORT=4100 ;;
-    staging)    WEB_PORT=3200; API_PORT=4200 ;;
+    production) WEB_PORT=3100; API_PORT=4100; VOICE_PORT=4300 ;;
+    staging)    WEB_PORT=3200; API_PORT=4200; VOICE_PORT=4400 ;;
     *) usage ;;
   esac
 }
@@ -28,7 +28,7 @@ compose() {
 }
 
 export_env() {
-  export APP_ENV="$1" IMAGE_TAG="$2" ENV_DIR="$BASE/$1" WEB_PORT API_PORT
+  export APP_ENV="$1" IMAGE_TAG="$2" ENV_DIR="$BASE/$1" WEB_PORT API_PORT VOICE_PORT
   GHCR_OWNER="$(cat "$BASE/ghcr_owner")"
   export GHCR_OWNER
 }
@@ -78,7 +78,7 @@ fi
 
 echo "!! Smoke test failed for $ENV_NAME @ $TAG" >&2
 compose ps >&2 || true
-compose logs --tail=50 api worker web >&2 || true
+compose logs --tail=50 api worker voice web >&2 || true
 
 if [[ -n "$PREVIOUS_TAG" && "$PREVIOUS_TAG" != "$TAG" ]]; then
   echo "==> Rolling back to $PREVIOUS_TAG" >&2

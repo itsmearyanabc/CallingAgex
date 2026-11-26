@@ -21,6 +21,8 @@ import { publicLeadRoutes } from './routes/leads';
 import { developerRoutes } from './routes/developers';
 import { paymentRoutes, paymentWebhookRoutes } from './routes/payments';
 import { resellerRoutes } from './routes/resellers';
+import { selfServeAgentRoutes } from './routes/agents-self-serve';
+import { telephonyRoutes } from './routes/telephony';
 import { v1Routes } from './v1/routes';
 import { healthRoutes, type HealthDeps } from './routes/health';
 import { invitationRoutes, orgInvitationRoutes } from './routes/invitations';
@@ -200,6 +202,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
         await internal.register(developerRoutes, { services });
         await internal.register(paymentRoutes, { services });
         await internal.register(resellerRoutes, { services });
+        await internal.register(selfServeAgentRoutes, { services });
         await internal.register(adminRoutes, { services });
       },
       { prefix: INTERNAL_PREFIX },
@@ -208,6 +211,8 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
     await app.register(v1Routes, { prefix: `${API_PREFIX}/v1`, services });
     // Signed payment-gateway callbacks (raw body needed for the signature).
     await app.register(paymentWebhookRoutes, { prefix: `${API_PREFIX}/webhooks`, services });
+    // Telephony provider callbacks (signature-verified).
+    await app.register(telephonyRoutes, { prefix: `${API_PREFIX}/telephony`, services });
   }
 
   return app;

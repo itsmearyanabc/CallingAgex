@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { Alert, Field } from '@/components/ui';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { Logo } from '@/components/logo';
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -33,7 +34,9 @@ export default function ResetPasswordPage() {
           router.replace('/app');
         }}
       >
-        <div className="brand">Calling Agex</div>
+        <div className="brand">
+          <Logo size={24} />
+        </div>
         <h1>Choose a new password</h1>
         <Field label="New password" hint="At least 10 characters">
           <input

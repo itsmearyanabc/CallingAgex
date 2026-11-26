@@ -45,7 +45,7 @@ async function setupOrg(minutes: number): Promise<Setup> {
     await tx`select callingagex.refresh_agent_status(${a!.id})`;
     const [pa] = await tx<{ id: string }[]>`
       insert into callingagex.provider_agents (provider_account_id, external_agent_id, org_id, agent_id, state, verified_at, linked_at)
-      select id, ${ext}, ${orgId}, ${a!.id}, 'live', now(), now() from callingagex.provider_accounts where is_default returning id`;
+      select id, ${ext}, ${orgId}, ${a!.id}, 'live', now(), now() from callingagex.provider_accounts where provider_code = 'humanawaaz' returning id`;
     await tx`insert into callingagex.agent_lanes (provider_agent_id, org_id) values (${pa!.id}, ${orgId})`;
     if (minutes > 0) {
       await tx`select callingagex.credit_minutes(${orgId}, 'grant', ${minutes}, 500, null, ${randomUUID()}, 'grant_credit', 'system', null, 'test')`;

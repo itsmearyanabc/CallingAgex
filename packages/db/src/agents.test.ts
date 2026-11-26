@@ -81,7 +81,7 @@ describe('agent visibility (RLS)', () => {
       insert into callingagex.provider_agents
         (provider_account_id, external_agent_id, org_id, agent_id, state, phone_number, linked_at)
       select id, 'ext-secret-123', ${orgA}, ${agentA}, 'live', '+918000000001', now()
-      from callingagex.provider_accounts where is_default`,
+      from callingagex.provider_accounts where provider_code = 'humanawaaz'`,
     );
   });
 
@@ -167,7 +167,7 @@ describe('agent visibility (RLS)', () => {
         db.app,
         (tx) => tx`
         insert into callingagex.provider_agents (provider_account_id, external_agent_id, org_id, agent_id)
-        select id, 'ext-secret-123', ${orgB}, ${b!.id} from callingagex.provider_accounts where is_default`,
+        select id, 'ext-secret-123', ${orgB}, ${b!.id} from callingagex.provider_accounts where provider_code = 'humanawaaz'`,
       ),
     ).rejects.toThrow(/duplicate key/);
   });

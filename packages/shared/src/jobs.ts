@@ -16,10 +16,15 @@ export const JOBS = {
   retentionPurge: 'calls.retention_purge',
   webhooksDeliver: 'webhooks.deliver',
   paymentsReconcile: 'payments.reconcile',
+  voiceFinalize: 'voice.finalize',
+  voiceSweep: 'voice.sweep',
+  voiceTestCall: 'voice.test_call',
 } as const;
 
 /** Queues the API sends to (it creates them on start-up; the worker does too). */
 export const API_QUEUES = [
+  JOBS.voiceFinalize,
+  JOBS.voiceTestCall,
   JOBS.agentsSync,
   JOBS.agentsVerifyLink,
   JOBS.testCallSend,

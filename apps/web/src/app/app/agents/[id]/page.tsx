@@ -7,6 +7,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { AGENT_STATUS } from '@/components/agent-builder';
 import { useApp } from '@/components/app-context';
+import { VoiceTestPanel, type VoiceTestRow } from '@/components/voice-test-panel';
 import { Alert, ConfirmDialog, Field, formatDate, Spinner } from '@/components/ui';
 import { api, errorMessage } from '@/lib/api';
 
@@ -47,6 +48,9 @@ interface Detail {
     created_at: string;
   }[];
   test_calls: TestCall[];
+  /** Our own voice engine is on: publish instantly and test with live transcripts. */
+  self_serve?: boolean;
+  voice_tests?: VoiceTestRow[];
 }
 
 const TEST_CALL_LABEL: Record<string, string> = {
@@ -114,6 +118,7 @@ function AgentDetail() {
   const status = AGENT_STATUS[a.status] ?? AGENT_STATUS.draft!;
   const isLive = Boolean(data.live_version_id);
   const pendingSubmitted = a.pending_status === 'submitted';
+  const selfServe = Boolean(data.self_serve);
 
   return (
     <>
@@ -138,7 +143,17 @@ function AgentDetail() {
                 {data.draft_version_id ? 'Continue editing' : 'Edit'}
               </Link>
             ) : null}
-            {data.draft_version_id ? (
+            {data.draft_version_id && selfServe ? (
+              <button
+                className="btn"
+                onClick={() =>
+                  act('publish', 'Published. The agent is live and ready for campaigns.')
+                }
+              >
+                {isLive ? 'Publish changes' : 'Publish'}
+              </button>
+            ) : null}
+            {data.draft_version_id && !selfServe ? (
               <button
                 className="btn"
                 onClick={() => act('submit', 'Submitted. Our team will set it up.')}
@@ -187,10 +202,25 @@ function AgentDetail() {
             This agent is temporarily paused by our support team. Please contact support.
           </Alert>
         ) : null}
-        {!isLive ? <Alert>{status.help}</Alert> : null}
+        {!isLive && !selfServe ? <Alert>{status.help}</Alert> : null}
+        {!isLive && selfServe && data.draft_version_id ? (
+          <Alert>Try it with a test call, then publish it to use it in campaigns.</Alert>
+        ) : null}
       </div>
 
-      {isLive ? (
+      {selfServe && (isLive || data.draft_version_id) ? (
+        <VoiceTestPanel
+          orgId={org.id}
+          agentId={id}
+          hasDraft={Boolean(data.draft_version_id)}
+          hasLive={isLive}
+          canTest={canTest && a.status !== 'paused'}
+          history={data.voice_tests ?? []}
+          onDone={() => void load()}
+        />
+      ) : null}
+
+      {isLive && !selfServe ? (
         <div className="card stack">
           <div className="row between">
             <h2 style={{ margin: 0 }}>Test call</h2>

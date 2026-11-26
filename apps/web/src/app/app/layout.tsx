@@ -12,6 +12,7 @@ import { HelpButton, NotificationBell } from '@/components/topbar-extras';
 import { Alert, Badge, Spinner } from '@/components/ui';
 import { api, ApiError, errorMessage } from '@/lib/api';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const ORG_KEY = 'callingagex.org';
 
@@ -190,6 +191,7 @@ function Shell({ children }: { children: ReactNode }) {
             <div className="row small">
               <HelpButton orgId={org.id} brand={org.brand} />
               <NotificationBell orgId={org.id} />
+              <ThemeToggle />
               <span className="muted">{me.user.email}</span>
               <button
                 className="btn secondary small"

@@ -65,6 +65,28 @@ services:
       retries: 3
       start_period: 15s
 
+  voice:
+    <<: *common
+    image: ghcr.io/${GHCR_OWNER:?}/callingagex-voice:${IMAGE_TAG:?}
+    env_file:
+      - ${ENV_DIR:?}/voice.env
+    environment:
+      APP_ENV: ${APP_ENV:?}
+      VOICE_PORT: '4300'
+    ports:
+      - '127.0.0.1:${VOICE_PORT:?}:4300'
+    # Live phone calls: audio in and out over WebSockets. Mostly waiting on the network.
+    mem_limit: 384m
+    cpus: 0.75
+    # Lets calls in progress finish during a deploy.
+    stop_grace_period: 30s
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4300/voice/health']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
   worker:
     <<: *common
     image: ghcr.io/${GHCR_OWNER:?}/callingagex-worker:${IMAGE_TAG:?}

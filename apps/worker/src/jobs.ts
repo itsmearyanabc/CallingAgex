@@ -8,11 +8,14 @@ import {
   syncAlerts,
   type Sql,
 } from '@agex/db';
-import type { RazorpayClient, VoiceProvider } from '@agex/providers';
+import type { PlivoClient, RazorpayClient, VoiceProvider } from '@agex/providers';
 import { formatAlert, formatINR, JOBS, sendTelegram } from '@agex/shared';
 import type PgBoss from 'pg-boss';
 import { checkTestCall, sendTestCall, syncAgents, verifyLink } from './agent-jobs';
 import { importContacts } from './contacts-import';
+import { finalizeVoiceCall, sweepVoiceCalls, type FinalizeOptions } from './finalize';
+import type { DialerConfig } from './dialer';
+import { placeTestCall } from './test-call';
 import { reconcilePayments } from './payments';
 import { deliverWebhooks } from './webhooks';
 import { callsBackfill, campaignScheduler, transcriptSweep } from './engine';
@@ -163,6 +166,7 @@ export const SCHEDULES = [
   { name: JOBS.retentionPurge, cron: '15 3 * * *' },
   { name: JOBS.webhooksDeliver, cron: '* * * * *' },
   { name: JOBS.paymentsReconcile, cron: '*/30 * * * *' },
+  { name: JOBS.voiceSweep, cron: '*/5 * * * *' },
 ] as const;
 
 export async function registerJobs(
@@ -172,6 +176,9 @@ export async function registerJobs(
   log: JobLogger,
   alertTarget: AlertTarget = {},
   razorpay: RazorpayClient | null = null,
+  plivo: PlivoClient | null = null,
+  caller: Pick<DialerConfig, 'plivo' | 'fromNumber' | 'publicBaseUrl'> | null = null,
+  finalizeOptions: FinalizeOptions = {},
 ): Promise<void> {
   for (const name of Object.values(JOBS)) await boss.createQueue(name);
   for (const { name, cron } of SCHEDULES) {
@@ -235,6 +242,17 @@ export async function registerJobs(
   });
   await boss.work(JOBS.retentionPurge, async () => {
     await retentionPurge(sql, log);
+  });
+  await boss.work(
+    JOBS.voiceFinalize,
+    each((d) => finalizeVoiceCall(sql, plivo, String(d.voiceCallId), log, finalizeOptions)),
+  );
+  await boss.work(
+    JOBS.voiceTestCall,
+    each((d) => placeTestCall(sql, caller, String(d.voiceCallId), log, finalizeOptions)),
+  );
+  await boss.work(JOBS.voiceSweep, async () => {
+    await sweepVoiceCalls(sql, plivo, log, finalizeOptions);
   });
   await boss.work(JOBS.paymentsReconcile, async () => {
     await reconcilePayments(sql, razorpay, log);

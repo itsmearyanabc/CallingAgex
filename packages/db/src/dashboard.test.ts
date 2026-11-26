@@ -18,7 +18,7 @@ beforeAll(async () => {
     await tx`insert into callingagex.org_members (org_id, user_id, role) values (${orgId}, ${owner}, 'owner'), (${orgId}, ${viewer}, 'viewer')`;
     const [pa] = await tx<{ id: string }[]>`
       insert into callingagex.provider_agents (provider_account_id, external_agent_id)
-      select id, 'stats-ext' from callingagex.provider_accounts where is_default returning id`;
+      select id, 'stats-ext' from callingagex.provider_accounts where provider_code = 'humanawaaz' returning id`;
     paId = pa!.id;
   });
 }, 120_000);

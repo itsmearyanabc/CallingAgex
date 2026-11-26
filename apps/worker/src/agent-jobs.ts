@@ -16,8 +16,9 @@ export type EnqueueCheck = (testCallId: string, delaySeconds: number) => Promise
 
 export async function defaultAccount(sql: Sql): Promise<{ id: string; cost: number }> {
   const [row] = await sql<{ id: string; cost: number }[]>`
-    select id, cost_per_minute_paise as cost from callingagex.provider_accounts where is_default`;
-  if (!row) throw new Error('No default provider account');
+    select id, cost_per_minute_paise as cost from callingagex.provider_accounts where provider_code = 'humanawaaz'
+    order by is_default desc limit 1`;
+  if (!row) throw new Error('No legacy provider account');
   return row;
 }
 

@@ -77,7 +77,7 @@ beforeAll(async () => {
     await tx`select callingagex.refresh_agent_status(${agentId})`;
     const [pa] = await tx<{ id: string }[]>`
       insert into callingagex.provider_agents (provider_account_id, external_agent_id, org_id, agent_id, linked_at)
-      select id, 'ext-live', ${orgId}, ${agentId}, now() from callingagex.provider_accounts where is_default
+      select id, 'ext-live', ${orgId}, ${agentId}, now() from callingagex.provider_accounts where provider_code = 'humanawaaz'
       returning id`;
     providerAgentId = pa!.id;
     await tx`select callingagex.credit_minutes(${orgId}, 'grant', 30, 0, null, 'seed', 'grant_credit', 'system', null, 'seed')`;
@@ -105,7 +105,7 @@ describe('agent sync and link verification', () => {
   it('a wrong agent id is reported, not verified', async () => {
     const [row] = await db.app<{ id: string }[]>`
       insert into callingagex.provider_agents (provider_account_id, external_agent_id)
-      select id, 'typo-id' from callingagex.provider_accounts where is_default returning id`;
+      select id, 'typo-id' from callingagex.provider_accounts where provider_code = 'humanawaaz' returning id`;
     expect(await verifyLink(db.app, provider, row!.id, log)).toBe('not_found');
   });
 

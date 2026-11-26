@@ -47,6 +47,16 @@ const app = await buildApp({
     appUrl: env.APP_URL,
     allowInsecureWebhooks: env.APP_ENV === 'local',
     ...(env.CUSTOM_DOMAIN_TARGET ? { customDomainTarget: env.CUSTOM_DOMAIN_TARGET } : {}),
+    ...(env.PLIVO_AUTH_TOKEN && env.VOICE_STREAM_URL && env.VOICE_STREAM_SECRET
+      ? {
+          telephony: {
+            plivoAuthToken: env.PLIVO_AUTH_TOKEN,
+            publicBaseUrl: new URL(env.APP_URL).origin,
+            voiceStreamUrl: env.VOICE_STREAM_URL,
+            streamSecret: env.VOICE_STREAM_SECRET,
+          },
+        }
+      : {}),
     ...(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET && env.RAZORPAY_WEBHOOK_SECRET
       ? {
           razorpay: {
